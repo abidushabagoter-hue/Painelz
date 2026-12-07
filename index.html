@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>𝑳𝑬𝑶𝒁𝑰𝑵𝑯𝑶 亗 𝑻𝑻𝑲 👑</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { 
+            background: #050a14; 
+            color: #fff; 
+            overflow: hidden; 
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        #particles-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        .bg-animation { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(45deg, #0a0a0a, #1a1a1a, #2a2a2a, #1a1a1a, #0a0a0a); background-size: 400% 400%; animation: gradientBG 15s ease infinite; z-index: 0; }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        
+        .app-container { 
+            position: relative; 
+            z-index: 10; 
+            width: 100%; 
+            max-width: 400px; 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+            margin: auto;
+        }
+        
+        .screen { flex: 1; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px; opacity: 0; transition: opacity 0.5s ease; }
+        .screen.active { display: flex; opacity: 1; }
+        
+        /* TELA DE LOGIN */
+        .login-box { 
+            width: 100%; 
+            background: rgba(20, 20, 20, 0.9); 
+            border: 2px solid #ef4444; 
+            border-radius: 15px; 
+            padding: 40px 25px; 
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.3); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 25px; 
+            backdrop-filter: blur(10px); 
+        }
+        .login-box h1 { color: #ef4444; font-size: 22px; text-shadow: 0 0 10px rgba(239, 68, 68, 0.5); font-weight: 800; text-align: center; line-height: 1.4; }
+        
+        .input-container { width: 100%; border: 1px solid #ef4444; border-radius: 10px; padding: 15px; box-shadow: 0 0 10px rgba(239, 68, 68, 0.1); background: rgba(0, 0, 0, 0.3); }
+        .input-container input { width: 100%; background: transparent; border: none; color: #fff; font-size: 16px; outline: none; text-align: center; }
+        .input-container input::placeholder { color: #888; }
+        
+        .login-btn { background: #ef4444; color: #fff; border: none; padding: 15px 40px; border-radius: 10px; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); transition: transform 0.2s; width: 100%; }
+        .login-btn:active { transform: scale(0.97); }
+        
+        /* CONTAINER DO PAINEL */
+        .panel-container { width: 100%; display: none; flex-direction: column; height: 100%; position: relative; }
+        .panel-container.active { display: flex; }
+
+        /* CONTEÚDO DAS ABAS */
+        .tab-content { flex: 1; display: none; flex-direction: column; padding: 20px; overflow-y: auto; padding-bottom: 80px; }
+        .tab-content.active { display: flex; }
+
+        /* ABA DE SEGURANÇA */
+        #security-tab {
+            margin-top: 20px; 
+        }
+
+        .panel-box { 
+            width: 100%; 
+            background: rgba(20, 20, 20, 0.9); 
+            border: 2px solid #ef4444; 
+            border-radius: 15px; 
+            padding: 25px 20px; 
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.2); 
+            backdrop-filter: blur(10px); 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        /* TÍTULO AGORA É UM TEXTO FIXO, SEM ANIMAÇÃO */
+        .wave-title { 
+            text-align: center; 
+            color: #ef4444; 
+            font-size: 22px; 
+            font-weight: 800; 
+            letter-spacing: 1px; 
+            margin-bottom: 20px; 
+            line-height: 1.4;
+        }
+        
+        .divider { height: 1px; background: rgba(239, 68, 68, 0.3); margin-bottom: 20px; width: 100%; }
+        
+        .options-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; width: 100%; }
+        .option-item { 
+            display: flex; 
+            align-items: center; 
+            background: rgba(0, 0, 0, 0.4); 
+            border: 1px solid rgba(239, 68, 68, 0.3); 
+            border-radius: 12px; 
+            padding: 10px 15px; 
+            cursor: pointer; 
+            width: 100%; 
+        }
+        .option-icon { 
+            width: 36px; 
+            height: 36px; 
+            background: rgba(239, 68, 68, 0.1); 
+            border-radius: 8px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            color: #ef4444; 
+            margin-right: 12px; 
+            flex-shrink: 0; 
+        }
+        .option-text { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .option-text h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .option-text p { font-size: 10px; color: #888; }
+        
+        .toggle { width: 22px; height: 22px; border: 2px solid #ef4444; border-radius: 6px; display: flex; justify-content: center; align-items: center; transition: all 0.2s; flex-shrink: 0; }
+        .toggle.active { background: #ef4444; }
+        .toggle.active::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: white; font-size: 12px; }
+
+        /* BOTÕES DE INJEÇÃO NA ABA SEGURANÇA */
+        .inject-options { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 10px; }
+        
+        .btn-ff, .btn-ffmax { 
+            color: white; border: none; padding: 15px; border-radius: 10px; font-weight: 700; font-size: 14px; 
+            cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; 
+            transition: all 0.3s ease; width: 100%; text-decoration: none;
+        }
+        
+        .btn-ff { background: #ef4444; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); }
+        .btn-ff:active { transform: scale(0.97); background: #dc2626; }
+        
+        .btn-ffmax { background: #b91c1c; box-shadow: 0 4px 15px rgba(185, 28, 28, 0.4); }
+        .btn-ffmax:active { transform: scale(0.97); background: #991b1b; }
+
+        /* ==========================================
+           MENU INFERIOR
+           ========================================== */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: rgba(20, 20, 20, 0.95);
+            border-top: 1px solid #ef4444;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 20;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+            padding: 10px 0;
+            font-size: 12px;
+            font-family: inherit;
+        }
+
+        .nav-item i { font-size: 20px; }
+
+        .nav-item.active {
+            color: #ef4444;
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        #nav-functions {
+            border-right: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-animation"></div>
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="app-container">
+        
+        <!-- TELA DE LOGIN -->
+        <div class="screen active" id="login-screen">
+            <div class="login-box">
+                <h1>𝑳𝑬𝑶𝒁𝑰𝑵𝑯𝑶 亗 𝑻𝑻𝑲 👑</h1>
+                <div class="input-container">
+                    <input type="password" id="password-input" placeholder="Digite a senha">
+                </div>
+                <button class="login-btn" onclick="checkPassword()">Entrar</button>
+            </div>
+        </div>
+
+        <!-- PAINEL PRINCIPAL (APÓS LOGIN) -->
+        <div class="panel-container" id="panel-container">
+            
+            <!-- ABA 1: FUNÇÕES -->
+            <div class="tab-content active" id="aimbot-tab">
+                <div class="panel-box">
+                    <!-- TÍTULO FIXO, SEM O EFEITO DE ONDA -->
+                    <div class="wave-title">𝑳𝑬𝑶𝒁𝑰𝑵𝑯𝑶 亗 𝑻𝑻𝑲 👑</div>
+                    <div class="divider"></div>
+                    
+                    <div class="options-list">
+                        <div class="option-item" onclick="toggleOption(this)">
+                            <div class="option-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                            <div class="option-text"><h3>Aimbot</h3><p>Puxa a mira para o alvo</p></div>
+                            <div class="toggle" id="toggle-aimbot"></div>
+                        </div>
+                        
+                        <div class="option-item" onclick="toggleOption(this)">
+                            <div class="option-icon"><i class="fa-solid fa-bullseye"></i></div>
+                            <div class="option-text"><h3>Precision</h3><p>Melhora a precisão do tiro</p></div>
+                            <div class="toggle" id="toggle-precision"></div>
+                        </div>
+                        
+                        <div class="option-item" onclick="toggleOption(this)">
+                            <div class="option-icon"><i class="fa-solid fa-crosshairs"></i></div>
+                            <div class="option-text"><h3>No Recoil</h3><p>Remove o recuo da arma</p></div>
+                            <div class="toggle" id="toggle-norecoil"></div>
+                        </div>
+
+                        <div class="option-item" onclick="toggleOption(this)">
+                            <div class="option-icon"><i class="fa-solid fa-rocket"></i></div>
+                            <div class="option-text"><h3>Otimizar Jogo</h3><p>Aumenta o FPS e reduz lag</p></div>
+                            <div class="toggle" id="toggle-optimize"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: SEGURANÇA -->
+            <div class="tab-content" id="security-tab">
+                <div class="panel-box">
+                    <h2 style="text-align: center; color: #ef4444; font-size: 20px; font-weight: 800; margin-bottom: 20px; text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);">Segurança e Injeção</h2>
+                    <div class="divider"></div>
+                    
+                    <div class="options-list">
+                        <div class="option-item" onclick="toggleOption(this)">
+                            <div class="option-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="option-text"><h3>Anti-Ban</h3><p>Protege a conta de banimentos</p></div>
+                            <div class="toggle" id="toggle-antiban"></div>
+                        </div>
+
+                        <div class="option-item" onclick="toggleOption(this)">
+                            <div class="option-icon"><i class="fa-solid fa-user-slash"></i></div>
+                            <div class="option-text"><h3>Anti-Blacklist</h3><p>Evita que seu ID seja banido</p></div>
+                            <div class="toggle" id="toggle-antiblacklist"></div>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="inject-options">
+                        <a href="freefire://" class="btn-ff" id="btn-ff">
+                            <i class="fa-solid fa-fire"></i> INJETAR FF
+                        </a>
+                        <a href="freefiremax://" class="btn-ffmax" id="btn-ffmax">
+                            <i class="fa-solid fa-fire-flame-curved"></i> INJETAR FF MAX
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MENU INFERIOR (FUNÇÕES EM PRIMEIRO) -->
+            <div class="bottom-nav">
+                <button class="nav-item active" id="nav-functions" onclick="switchTab('aimbot-tab', this)">
+                    <i class="fa-solid fa-crosshairs"></i>
+                    <span>Funções</span>
+                </button>
+                <button class="nav-item" id="nav-security" onclick="switchTab('security-tab', this)">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Segurança</span>
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // LÓGICA DE LOGIN
+        // ==========================================
+        const CORRECT_PASSWORD = "123456";
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            if (input === CORRECT_PASSWORD) {
+                document.getElementById('login-screen').classList.remove('active');
+                document.getElementById('panel-container').classList.add('active');
+            } else {
+                document.querySelector('.input-container').style.borderColor = '#ff3b30';
+                setTimeout(() => document.querySelector('.input-container').style.borderColor = '#ef4444', 500);
+                document.getElementById('password-input').value = '';
+                document.getElementById('password-input').placeholder = "Senha incorreta!";
+            }
+        }
+        document.getElementById('password-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') checkPassword(); });
+
+        // ==========================================
+        // LÓGICA DAS ABAS
+        // ==========================================
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (btnElement) btnElement.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // ==========================================
+        // LÓGICA DOS TOGGLES
+        // ==========================================
+        function toggleOption(element) {
+            const toggle = element.querySelector('.toggle');
+            toggle.classList.toggle('active');
+            if (navigator.vibrate) navigator.vibrate(20);
+        }
+
+        // ==========================================
+        // ENVIO DE DADOS PARA A API
+        // ==========================================
+        function sendDataToApi() {
+            const aimbotAtivo = document.getElementById('toggle-aimbot').classList.contains('active');
+            const precisionAtiva = document.getElementById('toggle-precision').classList.contains('active');
+            const noRecoilAtivo = document.getElementById('toggle-norecoil').classList.contains('active');
+            const optimizeAtivo = document.getElementById('toggle-optimize').classList.contains('active');
+
+            const antiBanAtivo = document.getElementById('toggle-antiban').classList.contains('active');
+            const antiBlacklistAtivo = document.getElementById('toggle-antiblacklist').classList.contains('active');
+
+            fetch('http://localhost:3000/api/inject', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    aimbot: aimbotAtivo, 
+                    precision: precisionAtiva, 
+                    noRecoil: noRecoilAtivo,
+                    optimize: optimizeAtivo,
+                    antiBan: antiBanAtivo,
+                    antiBlacklist: antiBlacklistAtivo
+                })
+            }).catch(() => {}); 
+        }
+
+        // Evento para o botão FF Normal
+        document.getElementById('btn-ff').addEventListener('click', function() {
+            sendDataToApi();
+            
+            this.innerHTML = '<i class="fa-solid fa-check"></i> INJETADO!';
+            this.style.background = '#dc2626';
+            
+            setTimeout(() => {
+                this.innerHTML = '<i class="fa-solid fa-fire"></i> INJETAR FF';
+                this.style.background = '#ef4444';
+            }, 3000);
+        });
+
+        // Evento para o botão FF MAX
+        document.getElementById('btn-ffmax').addEventListener('click', function() {
+            sendDataToApi();
+            
+            this.innerHTML = '<i class="fa-solid fa-check"></i> INJETADO MAX!';
+            this.style.background = '#991b1b';
+            
+            setTimeout(() => {
+                this.innerHTML = '<i class="fa-solid fa-fire-flame-curved"></i> INJETAR FF MAX';
+                this.style.background = '#b91c1c';
+            }, 3000);
+        });
+
+        // ==========================================
+        // SISTEMA DE PARTÍCULAS (FUNDO)
+        // ==========================================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1; this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25; this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0; if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0; if (this.y < 0) this.y = canvas.height;
+            }
+            draw() { ctx.fillStyle = `rgba(239, 68, 68, ${this.opacity})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+        }
+        function initParticles() {
+            particlesArray = []; let n = (canvas.width * canvas.height) / 10000;
+            for (let i = 0; i < n; i++) particlesArray.push(new Particle());
+        }
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) { particlesArray[i].update(); particlesArray[i].draw(); }
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles(); animateParticles(); window.addEventListener('resize', initParticles);
+    </script>
+</body>
+</html>
